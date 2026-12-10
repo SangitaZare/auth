@@ -1,5 +1,7 @@
 # Auth: JWT login, rotating refresh tokens and role-based permissions
 
+[![CI](https://github.com/SangitaZare/auth/actions/workflows/ci.yml/badge.svg)](https://github.com/SangitaZare/auth/actions/workflows/ci.yml)
+
 **TaskNest** is a small task-board app built around a real authentication and authorization layer: **ASP.NET Core (.NET 10) Web API + Angular 21**. Roles grant *permissions*, permissions gate both the API endpoints and the navigation menu, and the menu a user sees is built from data rather than hard-coded in the client. Longer design notes: [docs/user-authentication-api.md](docs/user-authentication-api.md).
 
 | Admin: every permission | Plain user: fewer menu items |
@@ -65,14 +67,16 @@ Outside Development the API refuses to start while `Jwt:Key` or `Seed:AdminPassw
 ## Tests
 
 ```bash
-cd frontend && npm test -- --watch=false
+cd backend && dotnet test                       # 27 API integration tests
+cd frontend && npm test -- --watch=false     # 33 unit tests
 ```
 
-33 Vitest unit tests cover the auth service, the HTTP interceptor (including single-flight refresh), route guards, the login page and the dashboard. On Node 25 or newer, set `NODE_OPTIONS=--no-webstorage` first: Node's built-in `localStorage` clashes with the test environment.
+**Backend (27 xUnit tests).** They start the real API against a throwaway SQLite database, with the migrations and seed data, and call it over HTTP. They cover registration rules, identical login errors for unknown email and wrong password, lockout after 5 failures, refresh-token rotation, reuse detection revoking all of a user's tokens, logout, deactivation, deny-by-default (401), 403 versus 200 by permission, the pruned menu, the admin safety guards, the "role change applies after the next refresh" behaviour, and the startup refusal to run with the placeholder key outside Development.
+
+**Frontend (33 Vitest tests).** They cover the auth service, the HTTP interceptor (including single-flight refresh), route guards, the login page and the dashboard. On Node 25 or newer, set `NODE_OPTIONS=--no-webstorage` first: Node's built-in `localStorage` clashes with the test environment.
 
 ## Known limitations
 
-- **No backend tests yet.** The API is verified by hand and by the frontend specs, not by an automated suite.
 - **Permission changes are not instant.** Permissions live inside the access token, so a revoked permission can stay valid until that token expires (up to 15 minutes) or the client refreshes.
 - **Tokens are kept in `localStorage`** by the Angular app so a session survives a page reload. An httpOnly cookie would resist XSS better.
 - **No rate limiting** beyond per-account lockout, and no email flow (password reset, confirmation).
@@ -82,6 +86,7 @@ cd frontend && npm test -- --watch=false
 
 ```
 backend/    ASP.NET Core Web API: Controllers, Security (permission policy), Services, Data + EF migrations
+  tests/AuthApi.Tests   xUnit integration tests that run the real API
 frontend/   Angular app: core (auth service, interceptor, guards), layout/shell, pages
 docs/       design notes and screenshots
 ```
