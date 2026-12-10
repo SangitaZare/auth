@@ -11,7 +11,7 @@ An ASP.NET Core (.NET 10) Web API with an Angular 21 front end that handles regi
 - **Backend:** .NET 10 Web API, EF Core 10 with SQLite and migrations, BCrypt.Net for password hashing
 - **Auth:** JWT bearer tokens, refresh-token rotation with reuse detection
 - **Frontend:** Angular 21 with standalone components and signals
-- **Docs and testing:** Swagger (Swashbuckle) in Development, Vitest for the frontend
+- **Docs and testing:** Swagger (Swashbuckle) in Development, xUnit integration tests for the API, Vitest for the frontend
 
 ## 3. Architecture
 
@@ -94,7 +94,7 @@ An admin cannot remove their own Admin role or deactivate their own account, and
 
 ## 12. Known gaps
 
-- No backend tests yet; 33 Vitest tests cover the frontend.
+- Backend and frontend are covered by tests (27 API integration tests, 33 Vitest tests), but there are no browser end-to-end tests.
 - Permission changes take up to 15 minutes to reach a signed-in user (section 8).
 - Tokens live in `localStorage`, not an httpOnly cookie.
 - No per-IP rate limiting, no HSTS configuration, no email flow (password reset, confirmation).
